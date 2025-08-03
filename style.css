@@ -1,0 +1,50 @@
+body {
+  font-family: 'Courier New', monospace;
+  background: url('images/img2.jpg') no-repeat center center fixed;
+  background-size: cover;
+  color: #00ffff;
+  text-align: center;
+  padding: 40px;
+}
+
+h1 {
+  color: #00f0ff;
+  font-size: 28px;
+  text-shadow: 0 0 10px #00ffff;
+}
+
+input, button {
+  padding: 12px;
+  font-size: 16px;
+  border-radius: 8px;
+  margin: 8px;
+  background-color: rgba(0, 0, 0, 0.6);
+  color: #00ffff;
+  border: 1px solid #00ffff;
+}
+
+button:hover {
+  background-color: rgba(0, 255, 255, 0.2);
+  cursor: pointer;
+}
+
+canvas {
+  border: 2px solid #00ffff;
+  margin-top: 20px;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 10px;
+}
+
+#output {
+  font-size: 18px;
+  margin-top: 20px;
+  color: #00ffcc;
+  font-weight: bold;
+}
+
+#downloadLink {
+  display: inline-block;
+  margin-top: 15px;
+  color: #00ffff;
+  text-decoration: underline;
+}

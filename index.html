@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Image Steganography</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>🔐 Image Steganography</h1>
+
+  
+  <input type="file" id="imgInput" accept="image/*">
+  <br><br>
+
+  <input type="text" id="charInput" maxlength="1" placeholder="Enter 1 character">
+  <br><br>
+
+  <button onclick="encrypt()">Encrypt & Hide</button>
+  <button onclick="decrypt()">Decrypt</button>
+  <br><br>
+
+  <canvas id="canvas" width="128" height="128"></canvas>
+  <br><br>
+
+  <a id="downloadLink" style="display:none" download="stego_image.png">Download Stego Image</a>
+  <p id="output"></p>
+
+  <script src="script.js"></script>
+</body>
+</html>
