@@ -24,19 +24,45 @@ function encrypt() {
     return;
   }
 
-  const char = document.getElementById("charInput").value;
-  if (char.length !== 1) {
-    alert("Enter exactly one character.");
+  const message = document.getElementById("charInput").value;
+  if (!message || message.length === 0) {
+    alert("Enter a message to hide.");
     return;
   }
 
-  let imgData = ctx.getImageData(0, 0, 128, 128);
-  let data = imgData.data;
-  let charCode = char.charCodeAt(0) ^ key; // Encrypt
+  const maxLength = 2047;
+  if (message.length > maxLength) {
+    alert("Message too long. Max characters: " + maxLength);
+    return;
+  }
 
-  for (let i = 0; i < 8; i++) {
-    let bit = (charCode >> (7 - i)) & 1;
-    data[i * 4] = (data[i * 4] & 0xFE) | bit; // Store in R channel's LSB
+  const imgData = ctx.getImageData(0, 0, 128, 128);
+  const data = imgData.data;
+
+  const bits = [];
+
+  // Step 1: Store message length (16 bits)
+  const len = message.length;
+  for (let i = 15; i >= 0; i--) {
+    bits.push((len >> i) & 1);
+  }
+
+  // Step 2: Encode each character (XOR + 8 bits)
+  for (let ch of message) {
+    let code = ch.charCodeAt(0) ^ key;
+    for (let i = 7; i >= 0; i--) {
+      bits.push((code >> i) & 1);
+    }
+  }
+
+  // Step 3: Hide bits into Red channel LSBs
+  if (bits.length > data.length / 4) {
+    alert("Image too small to hide message!");
+    return;
+  }
+
+  for (let i = 0; i < bits.length; i++) {
+    data[i * 4] = (data[i * 4] & 0xFE) | bits[i];
   }
 
   ctx.putImageData(imgData, 0, 0);
@@ -53,16 +79,27 @@ function decrypt() {
     return;
   }
 
-  let imgData = ctx.getImageData(0, 0, 128, 128);
-  let data = imgData.data;
-  let charCode = 0;
+  const imgData = ctx.getImageData(0, 0, 128, 128);
+  const data = imgData.data;
 
-  for (let i = 0; i < 8; i++) {
+  // Step 1: Read message length (16 bits)
+  let msgLen = 0;
+  for (let i = 0; i < 16; i++) {
     let bit = data[i * 4] & 1;
-    charCode = (charCode << 1) | bit;
+    msgLen = (msgLen << 1) | bit;
   }
 
-  charCode ^= key; // Decrypt
-  let char = String.fromCharCode(charCode);
-  document.getElementById("output").innerText = `🔓 Hidden Character: ${char}`;
+  // Step 2: Extract message bits
+  let msg = "";
+  for (let i = 0; i < msgLen; i++) {
+    let code = 0;
+    for (let j = 0; j < 8; j++) {
+      let bit = data[(16 + i * 8 + j) * 4] & 1;
+      code = (code << 1) | bit;
+    }
+    code ^= key;
+    msg += String.fromCharCode(code);
+  }
+
+  document.getElementById("output").innerText = `🔓 Hidden Message: ${msg}`;
 }
